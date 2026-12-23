@@ -10,7 +10,7 @@ import Sidebar from "@/components/sidebar";
 import TopBar from "@/components/top-bar";
 import { InstallPrompt } from "@/components/InstallPrompt";
 import { AuthProvider, useAuth } from "@/lib/auth-context";
-import Login from "@/pages/login";
+import Landing from "@/pages/landing";
 
 // Route-level code splitting — each page becomes its own chunk, cutting the
 // initial JS bundle and improving first paint. UI is unchanged.
@@ -74,7 +74,7 @@ function AppShell() {
 }
 
 // Gate: whole app is behind login. While the session loads we show a spinner;
-// with no session we show the Login page; otherwise the full dashboard.
+// with no session we show the public landing page (sign-in form in its hero); otherwise the full dashboard.
 function AuthGate() {
   const { session, loading } = useAuth();
 
@@ -86,7 +86,7 @@ function AuthGate() {
     );
   }
 
-  return session ? <AppShell /> : <Login />;
+  return session ? <AppShell /> : <Landing />;
 }
 
 function App() {

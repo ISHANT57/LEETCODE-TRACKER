@@ -19,7 +19,8 @@ function GoogleIcon({ className }: { className?: string }) {
   );
 }
 
-export default function Login() {
+/** The sign-in form (Google, email + password, magic link). Used on the landing page and the standalone login page. */
+export function LoginCard({ id, className = "" }: { id?: string; className?: string }) {
   const { signInWithPassword, signUp, signInWithOtp, signInWithGoogle } = useAuth();
   const { toast } = useToast();
 
@@ -98,9 +99,93 @@ export default function Login() {
   }
 
   return (
+    <div id={id} className={`card-elevated scroll-mt-24 p-6 ${className}`}>
+      {notConfigured && (
+        <div className="mb-4 rounded-lg border border-destructive/30 bg-destructive/10 p-3 text-xs text-destructive">
+          Supabase isn’t configured. Set <code>VITE_SUPABASE_URL</code> and{" "}
+          <code>VITE_SUPABASE_ANON_KEY</code> in <code>.env</code>, then restart.
+        </div>
+      )}
+
+      {/* Google */}
+      <Button
+        type="button"
+        variant="outline"
+        className="w-full gap-2"
+        onClick={onGoogle}
+        disabled={busy !== null || notConfigured}
+      >
+        {busy === "google" ? <Loader2 className="h-4 w-4 animate-spin" /> : <GoogleIcon />}
+        Continue with Google
+      </Button>
+
+      <div className="my-4 flex items-center gap-3">
+        <span className="h-px flex-1 bg-border" />
+        <span className="text-xs text-muted-foreground">or</span>
+        <span className="h-px flex-1 bg-border" />
+      </div>
+
+      <Tabs defaultValue="signin" className="w-full">
+        <TabsList className="grid w-full grid-cols-2">
+          <TabsTrigger value="signin">Sign in</TabsTrigger>
+          <TabsTrigger value="signup">Sign up</TabsTrigger>
+        </TabsList>
+
+        <TabsContent value="signin" className="mt-4">
+          <form onSubmit={onSignIn} className="space-y-3">
+            <div className="space-y-1.5">
+              <Label htmlFor="email-in">Email</Label>
+              <Input id="email-in" type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com" />
+            </div>
+            <div className="space-y-1.5">
+              <Label htmlFor="pw-in">Password</Label>
+              <Input id="pw-in" type="password" autoComplete="current-password" required value={password} onChange={(e) => setPassword(e.target.value)} placeholder="••••••••" />
+            </div>
+            <Button type="submit" className="w-full" disabled={busy !== null || notConfigured}>
+              {busy === "signin" && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+              Sign in
+            </Button>
+          </form>
+        </TabsContent>
+
+        <TabsContent value="signup" className="mt-4">
+          <form onSubmit={onSignUp} className="space-y-3">
+            <div className="space-y-1.5">
+              <Label htmlFor="email-up">Email</Label>
+              <Input id="email-up" type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com" />
+            </div>
+            <div className="space-y-1.5">
+              <Label htmlFor="pw-up">Password</Label>
+              <Input id="pw-up" type="password" autoComplete="new-password" required minLength={6} value={password} onChange={(e) => setPassword(e.target.value)} placeholder="At least 6 characters" />
+            </div>
+            <Button type="submit" className="w-full" disabled={busy !== null || notConfigured}>
+              {busy === "signup" && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+              Create account
+            </Button>
+          </form>
+        </TabsContent>
+      </Tabs>
+
+      {/* Magic link */}
+      <div className="mt-4 text-center">
+        <button
+          type="button"
+          onClick={onMagicLink}
+          disabled={busy !== null || notConfigured}
+          className="inline-flex items-center gap-1.5 text-xs font-medium text-primary hover:underline disabled:opacity-50"
+        >
+          {busy === "magic" ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Mail className="h-3.5 w-3.5" />}
+          Email me a magic link instead
+        </button>
+      </div>
+    </div>
+  );
+}
+
+export default function Login() {
+  return (
     <div className="flex min-h-[100dvh] items-center justify-center bg-muted/40 px-4 py-10 safe-top safe-bottom">
       <div className="w-full max-w-sm">
-        {/* Brand */}
         <div className="mb-6 flex flex-col items-center text-center">
           <div className="mb-3 flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-blue-500 to-indigo-600 shadow-lg shadow-blue-900/25">
             <Code2 className="h-7 w-7 text-white" />
@@ -108,88 +193,7 @@ export default function Login() {
           <h1 className="text-xl font-bold tracking-tight text-foreground">LeetCode Tracker</h1>
           <p className="mt-1 text-sm text-muted-foreground">Sign in to access the dashboard</p>
         </div>
-
-        <div className="card-elevated p-6">
-          {notConfigured && (
-            <div className="mb-4 rounded-lg border border-destructive/30 bg-destructive/10 p-3 text-xs text-destructive">
-              Supabase isn’t configured. Set <code>VITE_SUPABASE_URL</code> and{" "}
-              <code>VITE_SUPABASE_ANON_KEY</code> in <code>.env</code>, then restart.
-            </div>
-          )}
-
-          {/* Google */}
-          <Button
-            type="button"
-            variant="outline"
-            className="w-full gap-2"
-            onClick={onGoogle}
-            disabled={busy !== null || notConfigured}
-          >
-            {busy === "google" ? <Loader2 className="h-4 w-4 animate-spin" /> : <GoogleIcon />}
-            Continue with Google
-          </Button>
-
-          <div className="my-4 flex items-center gap-3">
-            <span className="h-px flex-1 bg-border" />
-            <span className="text-xs text-muted-foreground">or</span>
-            <span className="h-px flex-1 bg-border" />
-          </div>
-
-          <Tabs defaultValue="signin" className="w-full">
-            <TabsList className="grid w-full grid-cols-2">
-              <TabsTrigger value="signin">Sign in</TabsTrigger>
-              <TabsTrigger value="signup">Sign up</TabsTrigger>
-            </TabsList>
-
-            <TabsContent value="signin" className="mt-4">
-              <form onSubmit={onSignIn} className="space-y-3">
-                <div className="space-y-1.5">
-                  <Label htmlFor="email-in">Email</Label>
-                  <Input id="email-in" type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com" />
-                </div>
-                <div className="space-y-1.5">
-                  <Label htmlFor="pw-in">Password</Label>
-                  <Input id="pw-in" type="password" autoComplete="current-password" required value={password} onChange={(e) => setPassword(e.target.value)} placeholder="••••••••" />
-                </div>
-                <Button type="submit" className="w-full" disabled={busy !== null || notConfigured}>
-                  {busy === "signin" && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                  Sign in
-                </Button>
-              </form>
-            </TabsContent>
-
-            <TabsContent value="signup" className="mt-4">
-              <form onSubmit={onSignUp} className="space-y-3">
-                <div className="space-y-1.5">
-                  <Label htmlFor="email-up">Email</Label>
-                  <Input id="email-up" type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com" />
-                </div>
-                <div className="space-y-1.5">
-                  <Label htmlFor="pw-up">Password</Label>
-                  <Input id="pw-up" type="password" autoComplete="new-password" required minLength={6} value={password} onChange={(e) => setPassword(e.target.value)} placeholder="At least 6 characters" />
-                </div>
-                <Button type="submit" className="w-full" disabled={busy !== null || notConfigured}>
-                  {busy === "signup" && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                  Create account
-                </Button>
-              </form>
-            </TabsContent>
-          </Tabs>
-
-          {/* Magic link */}
-          <div className="mt-4 text-center">
-            <button
-              type="button"
-              onClick={onMagicLink}
-              disabled={busy !== null || notConfigured}
-              className="inline-flex items-center gap-1.5 text-xs font-medium text-primary hover:underline disabled:opacity-50"
-            >
-              {busy === "magic" ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Mail className="h-3.5 w-3.5" />}
-              Email me a magic link instead
-            </button>
-          </div>
-        </div>
-
+        <LoginCard />
         <p className="mt-6 text-center text-xs text-muted-foreground">
           Protected dashboard · Sign in to continue
         </p>
