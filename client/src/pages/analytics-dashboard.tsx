@@ -23,6 +23,7 @@ import {
 } from "@/components/ui/table";
 import PageHeader from "@/components/page-header";
 import StatCard from "@/components/stat-card";
+import PracticeOverview from "@/components/practice/practice-overview";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
 import { CHART_AXIS, CHART_GRID, CHART_TOOLTIP_STYLE } from "@/lib/constants";
@@ -242,6 +243,8 @@ export default function AnalyticsDashboard() {
             accent="text-blue-600 dark:text-blue-400 bg-blue-500/10"
           />
         </div>
+
+        <PracticeOverview />
 
         {/* Charts row 1 */}
         <div className="grid grid-cols-1 gap-6 xl:grid-cols-2">

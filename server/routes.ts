@@ -13,6 +13,9 @@ import { weeklyProgressImportService } from "./services/weekly-progress-import";
 import path from 'path';
 import { insertStudentSchema } from "@shared/schema";
 import { requireAuth } from "./middleware/require-auth";
+import { db } from "./db";
+import { getPracticeOverview, getStudentPractice } from "./services/practice";
+import { PRACTICE_WINDOWS } from "@shared/practice";
 import studentsData from "../attached_assets/students_1753783623487.json";
 import batch2027Data from "../attached_assets/batch_2027_real_students.json";
 
@@ -404,6 +407,40 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.json(leaderboard);
     } catch (error) {
       res.status(500).json({ error: "Failed to fetch university leaderboard" });
+    }
+  });
+
+  // What students are practising: accepted problems in the last 7, 14 or 30
+  // days by student and topic. Read-only; cached for a minute.
+  const practiceCache = new Map<string, { at: number; body: unknown }>();
+  const practiceDays = (raw: unknown) => {
+    const n = Number(raw);
+    return (PRACTICE_WINDOWS as readonly number[]).includes(n) ? n : 30;
+  };
+  app.get("/api/practice", async (req, res) => {
+    try {
+      const days = practiceDays(req.query.days);
+      const batch = typeof req.query.batch === "string" && req.query.batch && req.query.batch !== "all" ? req.query.batch.slice(0, 40) : undefined;
+      const key = `${days}|${batch ?? ""}`;
+      const hit = practiceCache.get(key);
+      if (hit && Date.now() - hit.at < 60_000) return res.json(hit.body);
+      const body = await getPracticeOverview(db, days, batch);
+      practiceCache.set(key, { at: Date.now(), body });
+      res.json(body);
+    } catch (error) {
+      console.error("Practice overview error:", error);
+      res.status(500).json({ error: "Failed to load practice overview" });
+    }
+  });
+
+  app.get("/api/students/:username/practice", async (req, res) => {
+    try {
+      const result = await getStudentPractice(db, req.params.username, practiceDays(req.query.days));
+      if (!result) return res.status(404).json({ error: "Student not found" });
+      res.json(result);
+    } catch (error) {
+      console.error("Student practice error:", error);
+      res.status(500).json({ error: "Failed to load student practice" });
     }
   });
 

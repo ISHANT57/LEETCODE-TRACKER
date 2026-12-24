@@ -20,6 +20,7 @@ import RankingOverview from "@/components/dashboard/ranking-overview";
 import CategoryScores from "@/components/dashboard/category-scores";
 import Recommendations from "@/components/dashboard/recommendations";
 import GoalProfileSection from "@/components/dashboard/goal-profile";
+import StudentPractice from "@/components/practice/student-practice";
 import type { StudentDashboardData } from "@shared/schema";
 
 export default function StudentDashboard() {
@@ -169,6 +170,8 @@ export default function StudentDashboard() {
         </div>
 
         <GoalProfileSection data={data} username={username} />
+
+        <StudentPractice username={username} />
 
         <SubmissionStats data={data} />
 
