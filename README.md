@@ -17,7 +17,8 @@
 [Architecture](#architecture) ·
 [Getting started](#getting-started) ·
 [Deployment](#deployment) ·
-[Android app](#android-app)
+[Android app](#android-app) ·
+[License](#license)
 
 <img src="docs/screenshots/directory.png" alt="Student directory with cohort totals, a progress chart and a ranked student table" width="100%" />
 
@@ -278,5 +279,8 @@ The older Expo wrapper in `mobile/` loads the site in a WebView, where Google bl
 ## Known gaps
 
 - There is no automated test suite yet.
-- `package.json` declares the MIT license, but there is no top-level `LICENSE` file yet.
 - `server/mongodb.ts` is legacy migration code. The app runs on PostgreSQL.
+
+## License
+
+Released under the [MIT License](LICENSE).
