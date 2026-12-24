@@ -37,53 +37,47 @@ It was built for a university coding community that tracks two graduating batche
 <table>
   <tr>
     <td width="50%" valign="top">
-      <a href="docs/screenshots/landing.png"><img src="docs/screenshots/landing.png" alt="Landing page with sign-in" /></a>
-      <br/><b>Landing and sign-in</b><br/>
-      <sub>Google, email and password, or a magic link, through Supabase Auth.</sub>
+      <a href="docs/screenshots/landing.png"><img src="docs/screenshots/landing.png" alt="Landing page with sign-in" width="100%" /></a>
+      <br/><b>Landing and sign-in</b><br/>Google, email and password, or a magic link, through Supabase Auth.
     </td>
     <td width="50%" valign="top">
-      <a href="docs/screenshots/student-overview.png"><img src="docs/screenshots/student-overview.png" alt="Student profile with stats, weekly goal, goal profile and practising now" /></a>
-      <br/><b>Student profile</b><br/>
-      <sub>Totals, rank, streaks, weekly goal, goal profile progress and what the student has been practising.</sub>
+      <a href="docs/screenshots/student-overview.png"><img src="docs/screenshots/student-overview.png" alt="Student profile with stats, weekly goal, goal profile and practising now" width="100%" /></a>
+      <br/><b>Student profile</b><br/>Totals, rank, streaks, weekly goal, goal profile progress and what the student has been practising.
     </td>
   </tr>
   <tr>
     <td width="50%" valign="top">
-      <a href="docs/screenshots/student-insights.png"><img src="docs/screenshots/student-insights.png" alt="Category confidence, recommended problems and difficulty trend" /></a>
-      <br/><b>Topic scores and recommendations</b><br/>
-      <sub>Per-topic confidence, recommended problems and the difficulty mix over time.</sub>
+      <a href="docs/screenshots/student-insights.png"><img src="docs/screenshots/student-insights.png" alt="Category confidence, recommended problems and difficulty trend" width="100%" /></a>
+      <br/><b>Topic scores and recommendations</b><br/>Per-topic confidence, recommended problems and the difficulty mix over time.
     </td>
     <td width="50%" valign="top">
-      <a href="docs/screenshots/batch-dashboard.png"><img src="docs/screenshots/batch-dashboard.png" alt="Batch dashboard with progress, consistency, engagement and at-risk students" /></a>
-      <br/><b>Batch dashboard</b><br/>
-      <sub>Overall progress, consistency, engagement and at-risk students for one batch.</sub>
+      <a href="docs/screenshots/batch-dashboard.png"><img src="docs/screenshots/batch-dashboard.png" alt="Batch dashboard with progress, consistency, engagement and at-risk students" width="100%" /></a>
+      <br/><b>Batch dashboard</b><br/>Overall progress, consistency, engagement and at-risk students for one batch.
     </td>
   </tr>
   <tr>
     <td width="50%" valign="top">
-      <a href="docs/screenshots/university-dashboard.png"><img src="docs/screenshots/university-dashboard.png" alt="University dashboard comparing both batches" /></a>
-      <br/><b>University dashboard</b><br/>
-      <sub>Both batches side by side with a combined health score.</sub>
+      <a href="docs/screenshots/university-dashboard.png"><img src="docs/screenshots/university-dashboard.png" alt="University dashboard comparing both batches" width="100%" /></a>
+      <br/><b>University dashboard</b><br/>Both batches side by side with a combined health score.
     </td>
     <td width="50%" valign="top">
-      <a href="docs/screenshots/leaderboard.png"><img src="docs/screenshots/leaderboard.png" alt="Weekly leaderboard" /></a>
-      <br/><b>Leaderboard</b><br/>
-      <sub>Weekly rankings across batches, refreshed on every sync.</sub>
+      <a href="docs/screenshots/leaderboard.png"><img src="docs/screenshots/leaderboard.png" alt="Weekly leaderboard" width="100%" /></a>
+      <br/><b>Leaderboard</b><br/>Weekly rankings across batches, refreshed on every sync.
     </td>
   </tr>
   <tr>
-    <td colspan="2" valign="top">
+    <td width="50%" valign="top">
       <a href="docs/screenshots/analytics.png"><img src="docs/screenshots/analytics.png" alt="Analytics dashboard: improvement since a baseline and what students are practising" width="100%" /></a>
-      <br/><b>Analytics: what students are practising</b><br/>
-      <sub>Improvement against weekly checkpoints, plus the problems each student got accepted in the last 7, 14 or 30 days, the topics the batch is working on and who has been quiet.</sub>
+      <br/><b>Analytics: what students are practising</b><br/>Improvement against weekly checkpoints, plus the problems each student got accepted in the last 7, 14 or 30 days, the topics the batch is working on and who has been quiet.
     </td>
+    <td width="50%"></td>
   </tr>
   <tr>
-    <td colspan="2" align="center" valign="top">
-      <a href="docs/screenshots/mobile.png"><img src="docs/screenshots/mobile.png" alt="Mobile layout of the directory and a student profile" width="60%" /></a>
-      <br/><b>Mobile</b><br/>
-      <sub>Responsive layout, installable as a PWA, with an Android app in <a href="#android-app"><code>android/</code></a>.</sub>
+    <td width="50%" valign="top">
+      <a href="docs/screenshots/mobile.png"><img src="docs/screenshots/mobile.png" alt="Mobile layout of the directory and a student profile" width="100%" /></a>
+      <br/><b>Mobile</b><br/>Responsive layout, installable as a PWA, with an Android app in <a href="#android-app"><code>android/</code></a>.
     </td>
+    <td width="50%"></td>
   </tr>
 </table>
 
