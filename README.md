@@ -25,6 +25,8 @@ Keeping track of how a whole cohort is doing on LeetCode usually means a spreads
 - **Compare**: put up to 4 students side by side.
 - **Admin tools**: CSV import (students and weekly progress), CSV export, bulk delete, student editing, GitHub handles for profile photos, and sync controls.
 - **Auth**: the whole app sits behind Supabase Auth (email + password, magic link, Google). Write and sync API routes check the Supabase access token.
+- **What students are practising**: an Analytics section showing the problems each student got accepted in the last 7, 14 or 30 days, their difficulty mix and focus topics, the topics the batch is working on, problems several students solved, and who solved nothing. Each student page has a "Practising now" card.
+- **Android app**: `android/` is a Trusted Web Activity that runs the site in Chrome, full screen. Google sign-in works there (Google blocks it inside WebViews) and the session is shared with Chrome. The *Android app* workflow builds a signed APK and App Bundle and attaches them to the [android-latest release](../../releases/tag/android-latest).
 - **PWA and Android wrapper**: installable as a PWA, plus a small Expo / React Native WebView app in `mobile/` that loads the deployed site.
 
 ## Tech stack
@@ -112,6 +114,17 @@ npm run android   # or: npm start
 ```
 
 The app is a WebView around the deployed site. Change `SITE_URL` in `mobile/App.tsx` to point it somewhere else.
+
+
+## Android app
+
+`android/` builds the Android app as a [Trusted Web Activity](https://developer.chrome.com/docs/android/trusted-web-activity): the tracker opens in Chrome without an address bar, so Google sign-in, magic links and the PWA offline page all work as on the web.
+
+- **Install:** open the [android-latest release](../../releases/tag/android-latest) on the phone, download `lc-tracker.apk` and allow installing from your browser when asked. `lc-tracker.aab` is the file for the Google Play Console.
+- **Signing:** builds use the permanent key from the repository secrets `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS` and `ANDROID_KEY_PASSWORD`. Its SHA-256 fingerprint is published in `client/public/.well-known/assetlinks.json`; if the two don't match, Chrome shows its address bar inside the app. If you publish on Google Play with Play App Signing, add Play's app-signing fingerprint to that file too.
+- **Another domain:** build with `gradle -p android assembleRelease -PsiteUrl=https://your-host` and serve the same `assetlinks.json` there.
+
+The older Expo wrapper in `mobile/` loads the site in a WebView, where Google sign-in is blocked; `android/` replaces it.
 
 ## Project structure
 

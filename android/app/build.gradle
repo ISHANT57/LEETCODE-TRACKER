@@ -1,0 +1,55 @@
+plugins {
+    id "com.android.application"
+}
+
+def siteUrl = (project.findProperty("siteUrl") ?: "https://leetcode-tracking-system-phi.vercel.app").toString().replaceAll("/+\$", "")
+def siteHost = new URI(siteUrl).host
+def versionCodeProp = (project.findProperty("versionCode") ?: "1").toString().toInteger()
+
+android {
+    namespace "com.ishant57.leetcodetracker"
+    compileSdk 35
+
+    defaultConfig {
+        applicationId "com.ishant57.leetcodetracker"
+        minSdk 24
+        targetSdk 35
+        versionCode versionCodeProp
+        versionName "1.0.${versionCodeProp}"
+        manifestPlaceholders = [siteHost: siteHost, siteUrl: siteUrl]
+        // Digital Asset Links statement pointing at the site, so Chrome can
+        // verify the site trusts this app and hide the address bar.
+        resValue "string", "asset_statements",
+            "[{\\\"relation\\\": [\\\"delegate_permission/common.handle_all_urls\\\"], \\\"target\\\": {\\\"namespace\\\": \\\"web\\\", \\\"site\\\": \\\"https://${siteHost}\\\"}}]"
+    }
+
+    // The release key comes from repository secrets in CI; without them the
+    // build falls back to the debug key (installs, but shows Chrome's URL bar).
+    def ksPath = System.getenv("ANDROID_KEYSTORE_PATH")
+    signingConfigs {
+        if (ksPath) {
+            release {
+                storeFile file(ksPath)
+                storePassword System.getenv("ANDROID_KEYSTORE_PASSWORD")
+                keyAlias System.getenv("ANDROID_KEY_ALIAS")
+                keyPassword System.getenv("ANDROID_KEY_PASSWORD")
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            signingConfig ksPath ? signingConfigs.release : signingConfigs.debug
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+dependencies {
+    implementation "com.google.androidbrowserhelper:androidbrowserhelper:2.5.0"
+}

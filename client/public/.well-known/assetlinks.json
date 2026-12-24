@@ -1,0 +1,10 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.ishant57.leetcodetracker",
+      "sha256_cert_fingerprints": ["6A:A1:67:87:C4:FC:05:43:1F:D2:3E:27:AA:63:22:27:A9:07:DC:46:60:A2:20:45:8A:79:BE:9F:B3:BA:59:08"]
+    }
+  }
+]
