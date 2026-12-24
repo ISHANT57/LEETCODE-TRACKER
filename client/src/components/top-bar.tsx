@@ -23,7 +23,6 @@ function crumbsFor(path: string): string[] {
     "/tracker": "Real-Time Tracker",
     "/badges": "Badges",
     "/analytics": "Analytics",
-    "/weekly-progress": "Weekly Progress",
     "/admin": "Admin",
   };
   return ["Dashboard", map[path] ?? "Overview"];

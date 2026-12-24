@@ -11,7 +11,6 @@ import DifficultyBreakdown from "@/components/dashboard/difficulty-breakdown";
 import DifficultyTrend from "@/components/dashboard/difficulty-trend";
 import LanguageBreakdown from "@/components/dashboard/language-breakdown";
 import WeeklyGoal from "@/components/dashboard/weekly-goal";
-import WeeklyProgress from "@/components/dashboard/weekly-progress";
 import RecentBadges from "@/components/dashboard/recent-badges";
 import RecentSubmissions from "@/components/dashboard/recent-submissions";
 import SubmissionStats from "@/components/dashboard/submission-stats";
@@ -178,10 +177,7 @@ export default function StudentDashboard() {
         <CategoryScores data={data} />
         <Recommendations data={data} />
 
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          <DifficultyBreakdown data={data} />
-          <WeeklyProgress data={data} />
-        </div>
+        <DifficultyBreakdown data={data} />
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           <div className="lg:col-span-2">

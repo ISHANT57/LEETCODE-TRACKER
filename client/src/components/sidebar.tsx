@@ -6,7 +6,6 @@ import {
   Medal,
   Activity,
   BarChart3,
-  TrendingUp,
   Building2,
   BookOpen,
   GitCompare,
@@ -48,7 +47,6 @@ const sections: NavSection[] = [
       { name: "Leaderboard", href: "/leaderboard", icon: Trophy },
       { name: "Badges", href: "/badges", icon: Medal },
       { name: "Analytics", href: "/analytics", icon: BarChart3 },
-      { name: "Weekly Progress", href: "/weekly-progress", icon: TrendingUp },
     ],
   },
   {

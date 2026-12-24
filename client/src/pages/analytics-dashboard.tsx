@@ -4,7 +4,6 @@ import {
   TrendingUp,
   TrendingDown,
   Minus,
-  Upload,
   RefreshCw,
   Users,
   Activity,
@@ -45,6 +44,17 @@ import {
   ResponsiveContainer,
 } from "recharts";
 
+interface StudentTrend {
+  student: { name: string; leetcodeUsername: string; leetcodeProfileLink: string };
+  checkpoints: (number | null)[];
+  currentSolved: number;
+  baselineSolved: number | null;
+  baselineDate: string | null;
+  improvement: number;
+  improvementPercent: number;
+  status: "improved" | "declined" | "same";
+}
+
 interface AnalyticsData {
   summaryStats: {
     totalStudents: number;
@@ -53,12 +63,19 @@ interface AnalyticsData {
     same: number;
     averageImprovement: number;
   };
-  top10Students: any[];
-  top15Improvers: any[];
+  checkpoints: { date: string; label: string }[];
+  baselineDate: string;
+  firstSnapshot: string | null;
+  lastSnapshot: string | null;
+  top10Students: StudentTrend[];
+  top15Improvers: StudentTrend[];
   progressCategories: { improved: number; declined: number; same: number };
-  classAverageProgression: any[];
-  allStudentsData: any[];
+  classAverageProgression: { week: string; average: number | null; students: number }[];
+  allStudentsData: StudentTrend[];
 }
+
+const shortDate = (iso: string) =>
+  new Date(`${iso}T00:00:00Z`).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" });
 
 const COLORS = {
   improved: "#10B981",
@@ -101,17 +118,6 @@ export default function AnalyticsDashboard() {
     refetchInterval: autoRefresh ? 30000 : false,
   });
 
-  const importMutation = useMutation({
-    mutationFn: () => apiRequest("POST", "/api/import/csv"),
-    onSuccess: (result: any) => {
-      queryClient.invalidateQueries({ queryKey: ["/api/analytics"] });
-      toast({ title: "Import successful", description: result.message || "CSV data imported successfully" });
-    },
-    onError: () => {
-      toast({ title: "Import failed", description: "Failed to import CSV data. Please try again.", variant: "destructive" });
-    },
-  });
-
   const syncMutation = useMutation({
     mutationFn: () => apiRequest("POST", "/api/sync/all"),
     onSuccess: () => {
@@ -152,14 +158,17 @@ export default function AnalyticsDashboard() {
   const pct = (n: number) => (total ? ((n / total) * 100).toFixed(1) : "0.0");
   const avgImp = analyticsData.summaryStats.averageImprovement;
 
-  const trendData = analyticsData.top10Students.map((student) => {
-    const weeklyData: any = { name: student.student.name };
-    student.weeklyTrends.forEach((trend: any, index: number) => {
-      weeklyData[`Week ${index + 1}`] = trend?.totalProblems || 0;
-    });
-    weeklyData["Current"] = student.currentSolved;
-    return weeklyData;
-  });
+  // One row per checkpoint (oldest first) plus "Now"; one line per top student.
+  const sinceLabel = shortDate(analyticsData.baselineDate);
+  const trendData = [
+    ...analyticsData.checkpoints.map((c, i) => {
+      const row: Record<string, string | number | null> = { label: c.label };
+      analyticsData.top10Students.forEach((s) => (row[s.student.name] = s.checkpoints[i]));
+      return row;
+    }),
+    Object.fromEntries([["label", "Now"], ...analyticsData.top10Students.map((s) => [s.student.name, s.currentSolved])]),
+  ];
+  const hasHistory = analyticsData.allStudentsData.some((s) => s.checkpoints.some((v) => v !== null));
 
   const improvementData = analyticsData.top15Improvers.map((student) => ({
     name: student.student.name.split(" ").slice(0, 2).join(" "),
@@ -177,22 +186,16 @@ export default function AnalyticsDashboard() {
       <PageHeader
         icon={<BarChart3 size={20} />}
         title="Analytics Dashboard"
-        description="Historical trends and current LeetCode progress analysis"
+        description={
+          analyticsData.lastSnapshot
+            ? `From the daily snapshots each sync saves${analyticsData.firstSnapshot ? `, ${shortDate(analyticsData.firstSnapshot)} to ${shortDate(analyticsData.lastSnapshot)}` : ""}`
+            : "Progress from the daily snapshots each sync saves"
+        }
         actions={
           <>
             <Button onClick={() => setAutoRefresh(!autoRefresh)} variant={autoRefresh ? "default" : "outline"} size="sm">
               <RefreshCw className={`mr-2 h-4 w-4 ${autoRefresh ? "animate-spin" : ""}`} />
               <span className="hidden sm:inline">{autoRefresh ? "Auto-Refresh ON" : "Auto-Refresh OFF"}</span>
-            </Button>
-            <Button
-              onClick={() => importMutation.mutate()}
-              disabled={importMutation.isPending}
-              variant="outline"
-              size="sm"
-              className="text-violet-600 dark:text-violet-400 border-violet-500/30 hover:bg-violet-500/10"
-            >
-              <Upload className="mr-2 h-4 w-4" />
-              <span className="hidden sm:inline">{importMutation.isPending ? "Importing…" : "Import CSV"}</span>
             </Button>
             <Button onClick={() => syncMutation.mutate()} disabled={syncMutation.isPending} size="sm">
               <RefreshCw className={`mr-2 h-4 w-4 ${syncMutation.isPending ? "animate-spin" : ""}`} />
@@ -238,7 +241,7 @@ export default function AnalyticsDashboard() {
                 {avgImp >= 0 ? "+" : ""}{avgImp}
               </span>
             }
-            hint="problems solved"
+            hint={`problems since ${sinceLabel}`}
             icon={<Activity size={18} />}
             accent="text-blue-600 dark:text-blue-400 bg-blue-500/10"
           />
@@ -246,29 +249,36 @@ export default function AnalyticsDashboard() {
 
         <PracticeOverview />
 
+        {!hasHistory && (
+          <div className="rounded-lg border border-amber-500/30 bg-amber-500/5 px-4 py-3 text-sm text-amber-700 dark:text-amber-300">
+            The weekly charts fill in as daily syncs build up history. No snapshots older than a week yet, so changes are counted from each student's first snapshot.
+          </div>
+        )}
+
         {/* Charts row 1 */}
         <div className="grid grid-cols-1 gap-6 xl:grid-cols-2">
           <Card className="shadow-soft border-border/70">
             <CardHeader>
               <CardTitle>Top 10 Students Progress Trend</CardTitle>
-              <p className="text-sm text-muted-foreground">Historical progress across all weeks including current data</p>
+              <p className="text-sm text-muted-foreground">Total problems solved at each of the last four weeks, and now</p>
             </CardHeader>
             <CardContent>
               <ResponsiveContainer width="100%" height={300}>
                 <LineChart data={trendData}>
                   <CartesianGrid strokeDasharray="3 3" {...CHART_GRID} />
-                  <XAxis dataKey="name" tick={CHART_AXIS} tickLine={false} axisLine={false} />
-                  <YAxis tick={CHART_AXIS} tickLine={false} axisLine={false} />
+                  <XAxis dataKey="label" tick={CHART_AXIS} tickLine={false} axisLine={false} />
+                  <YAxis tick={CHART_AXIS} tickLine={false} axisLine={false} domain={["auto", "auto"]} />
                   <Tooltip contentStyle={CHART_TOOLTIP_STYLE} />
-                  <Legend />
-                  {analyticsData.top10Students.map((_, index) => (
+                  <Legend wrapperStyle={{ fontSize: 12 }} />
+                  {analyticsData.top10Students.map((s, index) => (
                     <Line
-                      key={index}
+                      key={s.student.leetcodeUsername}
                       type="monotone"
-                      dataKey={`Week ${index + 1}`}
+                      dataKey={s.student.name}
                       stroke={`hsl(${(index * 360) / 10}, 70%, 55%)`}
                       strokeWidth={2}
-                      dot={false}
+                      dot={{ r: 2 }}
+                      connectNulls
                     />
                   ))}
                 </LineChart>
@@ -279,7 +289,7 @@ export default function AnalyticsDashboard() {
           <Card className="shadow-soft border-border/70">
             <CardHeader>
               <CardTitle>Top 15 Students with Most Improvement</CardTitle>
-              <p className="text-sm text-muted-foreground">Highest problem-count increases since Week 3</p>
+              <p className="text-sm text-muted-foreground">Most problems solved since {sinceLabel}</p>
             </CardHeader>
             <CardContent>
               <ResponsiveContainer width="100%" height={300}>
@@ -300,7 +310,7 @@ export default function AnalyticsDashboard() {
           <Card className="shadow-soft border-border/70">
             <CardHeader>
               <CardTitle>Progress Categories Distribution</CardTitle>
-              <p className="text-sm text-muted-foreground">Breakdown of students by improvement status</p>
+              <p className="text-sm text-muted-foreground">Students who solved more, fewer or the same number of problems since {sinceLabel}</p>
             </CardHeader>
             <CardContent>
               <ResponsiveContainer width="100%" height={300}>
@@ -329,7 +339,7 @@ export default function AnalyticsDashboard() {
           <Card className="shadow-soft border-border/70">
             <CardHeader>
               <CardTitle>Class Average Progress Over Time</CardTitle>
-              <p className="text-sm text-muted-foreground">Overall class performance progression</p>
+              <p className="text-sm text-muted-foreground">Average total solved at each weekly checkpoint, over students with a snapshot by then</p>
             </CardHeader>
             <CardContent>
               <ResponsiveContainer width="100%" height={300}>
@@ -344,7 +354,7 @@ export default function AnalyticsDashboard() {
                   <XAxis dataKey="week" tick={CHART_AXIS} tickLine={false} axisLine={false} />
                   <YAxis tick={CHART_AXIS} tickLine={false} axisLine={false} />
                   <Tooltip contentStyle={CHART_TOOLTIP_STYLE} formatter={(value: number) => [`${value} problems`, "Class Average"]} />
-                  <Area type="monotone" dataKey="average" stroke={COLORS.secondary} strokeWidth={2.5} fill="url(#classAvg)" />
+                  <Area type="monotone" dataKey="average" stroke={COLORS.secondary} strokeWidth={2.5} fill="url(#classAvg)" connectNulls />
                 </AreaChart>
               </ResponsiveContainer>
             </CardContent>
@@ -355,7 +365,9 @@ export default function AnalyticsDashboard() {
         <Card className="shadow-soft border-border/70">
           <CardHeader>
             <CardTitle>Detailed Student Comparison</CardTitle>
-            <p className="text-sm text-muted-foreground">Comprehensive view of all students with historical and current data</p>
+            <p className="text-sm text-muted-foreground">
+              Total solved at each weekly checkpoint and now. "—" means the student had no snapshot yet; their change is counted from their first one.
+            </p>
           </CardHeader>
           <CardContent>
             <div className="overflow-x-auto">
@@ -364,9 +376,9 @@ export default function AnalyticsDashboard() {
                   <TableRow>
                     <TableHead>Student</TableHead>
                     <TableHead>Username</TableHead>
-                    <TableHead className="text-right">Week 1</TableHead>
-                    <TableHead className="text-right">Week 2</TableHead>
-                    <TableHead className="text-right">Week 3</TableHead>
+                    {analyticsData.checkpoints.map((c) => (
+                      <TableHead key={c.date} className="text-right whitespace-nowrap">{c.label}</TableHead>
+                    ))}
                     <TableHead className="text-right">Current</TableHead>
                     <TableHead className="text-right">Change</TableHead>
                     <TableHead className="text-right">Improvement %</TableHead>
@@ -375,13 +387,10 @@ export default function AnalyticsDashboard() {
                 </TableHeader>
                 <TableBody>
                   {analyticsData.allStudentsData.map((student, index) => {
-                    const week1 = student.weeklyTrends[0]?.totalProblems || 0;
-                    const week2 = student.weeklyTrends[1]?.totalProblems || 0;
-                    const week3 = student.weeklyTrends[2]?.totalProblems || 0;
                     const current = student.currentSolved;
                     const up = student.improvement >= 0;
                     return (
-                      <TableRow key={index}>
+                      <TableRow key={student.student.leetcodeUsername ?? index}>
                         <TableCell className="font-medium text-foreground">{student.student.name}</TableCell>
                         <TableCell>
                           <a
@@ -393,9 +402,9 @@ export default function AnalyticsDashboard() {
                             @{student.student.leetcodeUsername}
                           </a>
                         </TableCell>
-                        <TableCell className="text-right tabular-nums text-muted-foreground">{week1}</TableCell>
-                        <TableCell className="text-right tabular-nums text-muted-foreground">{week2}</TableCell>
-                        <TableCell className="text-right tabular-nums text-muted-foreground">{week3}</TableCell>
+                        {student.checkpoints.map((v, i) => (
+                          <TableCell key={i} className="text-right tabular-nums text-muted-foreground">{v ?? "—"}</TableCell>
+                        ))}
                         <TableCell className="text-right font-semibold tabular-nums text-foreground">{current}</TableCell>
                         <TableCell className={`text-right font-medium tabular-nums ${up ? "text-emerald-600 dark:text-emerald-400" : "text-red-600 dark:text-red-400"}`}>
                           {up ? "+" : ""}{student.improvement}

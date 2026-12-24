@@ -22,7 +22,6 @@ const Compare = lazy(() => import("@/pages/compare"));
 const RealTimeTracker = lazy(() => import("@/pages/real-time-tracker"));
 const BadgesPage = lazy(() => import("@/pages/badges"));
 const AnalyticsDashboard = lazy(() => import("@/pages/analytics-dashboard"));
-const WeeklyProgressPage = lazy(() => import("@/pages/WeeklyProgressPage"));
 const BatchDashboard = lazy(() => import("@/pages/batch-dashboard"));
 const UniversityDashboard = lazy(() => import("@/pages/university-dashboard"));
 const NotFound = lazy(() => import("@/pages/not-found"));
@@ -49,7 +48,6 @@ function Router() {
         <Route path="/tracker" component={RealTimeTracker} />
         <Route path="/badges" component={BadgesPage} />
         <Route path="/analytics" component={AnalyticsDashboard} />
-        <Route path="/weekly-progress" component={WeeklyProgressPage} />
         <Route component={NotFound} />
       </Switch>
     </Suspense>

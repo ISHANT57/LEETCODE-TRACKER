@@ -8,8 +8,7 @@ import { seedBuiltinGoalProfiles } from "./services/goal-profiles-seed";
 import { getRecommendations } from "./services/recommendations";
 import { computeGoalProfileProgress } from "./services/scoring-engine";
 import { categoryLabel } from "@shared/categories";
-import { csvImportService } from "./services/csv-import";
-import { weeklyProgressImportService } from "./services/weekly-progress-import";
+import { getAnalytics } from "./services/analytics";
 import path from 'path';
 import { insertStudentSchema } from "@shared/schema";
 import { requireAuth } from "./middleware/require-auth";
@@ -606,135 +605,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Import students from CSV
-  app.post("/api/import/csv", requireAuth, async (req, res) => {
-    try {
-      const csvFilePath = path.join(process.cwd(), 'attached_assets', 'LeetCode Details (2024-28) - Sheet1_1753877079641.csv');
-      const result = await csvImportService.importFromCSV(csvFilePath);
-      
-      res.json({
-        success: true,
-        message: `Import completed: ${result.imported} students imported, ${result.skipped} skipped`,
-        ...result
-      });
-    } catch (error) {
-      console.error('CSV import error:', error);
-      res.status(500).json({ error: `Failed to import CSV: ${error}` });
-    }
-  });
 
-  // Import updated students data from new CSV format
-  app.post("/api/import/updated-csv", requireAuth, async (req, res) => {
+  // Batch analytics from the daily snapshots each sync stores.
+  app.get("/api/analytics", async (_req, res) => {
     try {
-      const csvFilePath = path.join(process.cwd(), 'attached_assets', 'LEETCODE UPDATED DATA SHEET_1753968848855.csv');
-      const result = await csvImportService.importUpdatedCSV(csvFilePath);
-      
-      res.json({
-        success: true,
-        message: `Update completed: ${result.updated} students updated, ${result.created} created, ${result.skipped} skipped`,
-        ...result
-      });
+      res.json(await getAnalytics());
     } catch (error) {
-      console.error('CSV update error:', error);
-      res.status(500).json({ error: `Failed to update from CSV: ${error}` });
-    }
-  });
-
-  // Import weekly progress data from CSV
-  app.post("/api/import/weekly-progress", requireAuth, async (req, res) => {
-    try {
-      const csvFilePath = path.join(process.cwd(), 'attached_assets', 'batch of 28 leetcode_2_AUGUST_1754130719740.csv');
-      const result = await weeklyProgressImportService.importWeeklyProgressFromCSV(csvFilePath);
-      
-      res.json({
-        success: true,
-        message: `Weekly progress import completed: ${result.imported} imported, ${result.updated} updated, ${result.skipped} skipped`,
-        ...result
-      });
-    } catch (error) {
-      console.error('Weekly progress import error:', error);
-      res.status(500).json({ error: `Failed to import weekly progress data: ${error}` });
-    }
-  });
-
-  // Get all weekly progress data
-  app.get("/api/weekly-progress", async (req, res) => {
-    try {
-      const weeklyProgressData = await weeklyProgressImportService.getEnhancedWeeklyProgressData();
-      res.json(weeklyProgressData);
-    } catch (error) {
-      console.error('Weekly progress fetch error:', error);
-      res.status(500).json({ error: "Failed to fetch weekly progress data" });
-    }
-  });
-
-  // Get specific student's weekly progress
-  app.get("/api/weekly-progress/:username", async (req, res) => {
-    try {
-      const { username } = req.params;
-      const studentProgress = await weeklyProgressImportService.getStudentWeeklyProgress(username);
-      
-      if (!studentProgress) {
-        return res.status(404).json({ error: "Student not found or no weekly progress data available" });
-      }
-      
-      res.json(studentProgress);
-    } catch (error) {
-      console.error('Student weekly progress fetch error:', error);
-      res.status(500).json({ error: "Failed to fetch student weekly progress data" });
-    }
-  });
-
-  // Get analytics data with historical and real-time data
-  app.get("/api/analytics", async (req, res) => {
-    try {
-      const analyticsData = await csvImportService.getAnalyticsData();
-      
-      // Calculate summary statistics
-      const totalStudents = analyticsData.length;
-      const improved = analyticsData.filter(s => s.status === 'improved').length;
-      const declined = analyticsData.filter(s => s.status === 'declined').length;
-      const same = analyticsData.filter(s => s.status === 'same').length;
-      
-      const averageImprovement = totalStudents > 0
-        ? analyticsData.reduce((sum, s) => sum + s.improvement, 0) / totalStudents
-        : 0;
-      
-      // Top 10 students for progress trend chart
-      const top10Students = analyticsData
-        .sort((a, b) => b.currentSolved - a.currentSolved)
-        .slice(0, 10);
-      
-      // Top 15 students with most improvement
-      const top15Improvers = analyticsData
-        .filter(s => s.improvement > 0)
-        .sort((a, b) => b.improvement - a.improvement)
-        .slice(0, 15);
-      
-      // Calculate class average progression over time
-      const classAverageProgression = calculateClassAverageProgression(analyticsData);
-      
-      res.json({
-        summaryStats: {
-          totalStudents,
-          improved,
-          declined,
-          same,
-          averageImprovement: Math.round(averageImprovement * 100) / 100
-        },
-        top10Students,
-        top15Improvers,
-        progressCategories: {
-          improved,
-          declined,
-          same
-        },
-        classAverageProgression,
-        allStudentsData: analyticsData
-      });
-      
-    } catch (error) {
-      console.error('Analytics error:', error);
+      console.error("Analytics error:", error);
       res.status(500).json({ error: "Failed to fetch analytics data" });
     }
   });
@@ -748,31 +625,4 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   const httpServer = createServer(app);
   return httpServer;
-}
-
-// Helper function to calculate class average progression
-function calculateClassAverageProgression(analyticsData: any[]) {
-  const weeks = ['Week 1', 'Week 2', 'Week 3', 'Current'];
-  
-  return weeks.map((week, index) => {
-    let average = 0;
-    
-    if (index < 3) {
-      // Historical weeks from CSV data
-      const weekData = analyticsData.map(student => {
-        const weeklyTrend = student.weeklyTrends[index];
-        return weeklyTrend?.totalProblems || 0;
-      });
-      average = weekData.reduce((sum, val) => sum + val, 0) / weekData.length;
-    } else {
-      // Current week from real-time data
-      const currentData = analyticsData.map(student => student.currentSolved);
-      average = currentData.reduce((sum, val) => sum + val, 0) / currentData.length;
-    }
-    
-    return {
-      week,
-      average: Math.round(average * 100) / 100
-    };
-  });
 }
