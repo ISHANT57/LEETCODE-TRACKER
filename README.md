@@ -12,6 +12,7 @@
 ![Android](https://img.shields.io/badge/Android-TWA-3DDC84?logo=android&logoColor=white)
 
 [Live app](https://leetcode-tracking-system-phi.vercel.app/) ·
+[Screenshots](#screenshots) ·
 [Features](#features) ·
 [Architecture](#architecture) ·
 [Getting started](#getting-started) ·
@@ -23,13 +24,38 @@
 
 </div>
 
-> **About the screenshot.** It uses a synthetic cohort of 60 fictional students. No real student data is shown. The live app is behind sign-in.
+> **About the screenshots.** They use a synthetic cohort of 60 fictional students. No real student data is shown. The live app is behind sign-in.
 
 ## Overview
 
 Keeping track of how a whole cohort is doing on LeetCode usually means a spreadsheet that someone updates by hand. This app stores the student list (imported from CSV) in PostgreSQL, pulls each student's stats from LeetCode's public GraphQL endpoint on a daily schedule or on demand, and turns them into per-student, per-batch and university-wide dashboards. It also scores every student across LeetCode topic tags and suggests problems to practise next.
 
 It was built for a university coding community that tracks two graduating batches (2027 and 2028), and it is used by students and mentors there.
+
+## Screenshots
+
+<table>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="docs/screenshots/student-overview.png"><img src="docs/screenshots/student-overview.png" alt="Student profile with stats, weekly goal, goal profile and practising now" width="100%" /></a>
+      <br/><b>Student profile</b><br/>Totals, rank, streaks, weekly goal, goal profile progress and what the student has been practising.
+    </td>
+    <td width="50%" valign="top">
+      <a href="docs/screenshots/batch-dashboard.png"><img src="docs/screenshots/batch-dashboard.png" alt="Batch dashboard with progress, consistency, engagement and at-risk students" width="100%" /></a>
+      <br/><b>Batch dashboard</b><br/>Overall progress, consistency, engagement and at-risk students for one batch.
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="docs/screenshots/leaderboard.png"><img src="docs/screenshots/leaderboard.png" alt="Weekly leaderboard" width="100%" /></a>
+      <br/><b>Leaderboard</b><br/>Weekly rankings across batches, refreshed on every sync.
+    </td>
+    <td width="50%" valign="top">
+      <a href="docs/screenshots/analytics.png"><img src="docs/screenshots/analytics.png" alt="Analytics dashboard: improvement since a baseline and what students are practising" width="100%" /></a>
+      <br/><b>Analytics: what students are practising</b><br/>Improvement against weekly checkpoints, plus the problems each student got accepted in the last 7, 14 or 30 days, the topics the batch is working on and who has been quiet.
+    </td>
+  </tr>
+</table>
 
 ## Features
 
